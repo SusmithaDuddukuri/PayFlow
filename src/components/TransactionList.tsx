@@ -1,7 +1,7 @@
 "use client";
 
 import { Transaction } from "@/types";
-import { formatCurrency, formatDate, formatTime, getInitials, cn } from "@/lib/utils";
+import { formatCurrency, formatDate, formatTime, cn } from "@/lib/utils";
 import { ArrowDownIcon, ArrowUpIcon } from "./Icons";
 
 interface Props {

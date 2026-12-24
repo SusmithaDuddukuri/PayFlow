@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { XIcon, CheckIcon } from "./Icons";
 import { useWallet } from "@/lib/store";
 import { formatCurrency } from "@/lib/utils";
@@ -21,13 +21,6 @@ export default function QRModal({ open, onClose }: QRModalProps) {
     upi: "ccd@payflow",
     amount: 320,
   };
-
-  useEffect(() => {
-    if (!open) {
-      setStep("scan");
-      setScanning(false);
-    }
-  }, [open]);
 
   if (!open) return null;
 

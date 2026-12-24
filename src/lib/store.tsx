@@ -49,32 +49,52 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
   // Load state from localStorage (client only)
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.balance !== undefined) setBalance(parsed.balance);
-        if (parsed.transactions) setTransactions(parsed.transactions);
-        if (parsed.cards) setCards(parsed.cards);
+    const loadSavedState = () => {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (saved) {
+          const parsed = JSON.parse(saved);
+
+          if (parsed.balance !== undefined) {
+            setBalance(parsed.balance);
+          }
+
+          if (parsed.transactions) {
+            setTransactions(parsed.transactions);
+          }
+
+          if (parsed.cards) {
+            setCards(parsed.cards);
+          }
+        }
+
+        const auth = localStorage.getItem(AUTH_KEY);
+
+        if (auth) {
+          const parsedAuth = JSON.parse(auth);
+
+          if (parsedAuth?.email) {
+            setUser(parsedAuth);
+            setIsAuthenticated(true);
+          }
+        }
+      } catch (e) {
+        console.warn("Failed to load state", e);
       }
 
-      const auth = localStorage.getItem(AUTH_KEY);
-      if (auth) {
-        const parsedAuth = JSON.parse(auth);
-        if (parsedAuth?.email) {
-          setUser(parsedAuth);
-          setIsAuthenticated(true);
-        }
-      }
-    } catch (e) {
-      console.warn("Failed to load state", e);
-    }
-    setIsLoaded(true);
+      setIsLoaded(true);
+    };
+
+    const timeoutId = window.setTimeout(loadSavedState, 0);
+
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
   // Persist wallet data
   useEffect(() => {
     if (!isLoaded) return;
+
     try {
       localStorage.setItem(
         STORAGE_KEY,
@@ -86,11 +106,15 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   }, [balance, transactions, cards, isLoaded]);
 
   const login = useCallback(
-    async (email: string, password: string): Promise<{ ok: boolean; error?: string }> => {
+    async (
+      email: string,
+      password: string
+    ): Promise<{ ok: boolean; error?: string }> => {
       // Simulated auth – accept any non-empty email + password length >= 4
       if (!email.trim() || !email.includes("@")) {
         return { ok: false, error: "Please enter a valid email" };
       }
+
       if (!password || password.length < 4) {
         return { ok: false, error: "Password must be at least 4 characters" };
       }
@@ -103,10 +127,15 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         .replace(/[._]/g, " ")
         .replace(/\b\w/g, (c) => c.toUpperCase());
 
-      const newUser = { name, email: email.trim().toLowerCase() };
+      const newUser = {
+        name,
+        email: email.trim().toLowerCase(),
+      };
+
       setUser(newUser);
       setIsAuthenticated(true);
       localStorage.setItem(AUTH_KEY, JSON.stringify(newUser));
+
       return { ok: true };
     },
     []
@@ -123,10 +152,12 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       const newTxn: Transaction = {
         ...txn,
         id: generateId(),
-        date: new Date().toISOString(), // safe – only runs on user action (client)
+        date: new Date().toISOString(),
         status: "completed",
       };
+
       setTransactions((prev) => [newTxn, ...prev]);
+
       if (txn.type === "send" || txn.type === "payment") {
         setBalance((b) => b - txn.amount);
       } else if (txn.type === "receive") {
@@ -163,6 +194,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         date: new Date().toISOString(),
         category: "Transfer",
       };
+
       setTransactions((prev) => [newTxn, ...prev]);
     },
     []
@@ -170,7 +202,9 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
   const toggleCard = useCallback((cardId: string) => {
     setCards((prev) =>
-      prev.map((c) => (c.id === cardId ? { ...c, isActive: !c.isActive } : c))
+      prev.map((c) =>
+        c.id === cardId ? { ...c, isActive: !c.isActive } : c
+      )
     );
   }, []);
 
@@ -200,6 +234,10 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
 export function useWallet() {
   const ctx = useContext(WalletContext);
-  if (!ctx) throw new Error("useWallet must be used within WalletProvider");
+
+  if (!ctx) {
+    throw new Error("useWallet must be used within WalletProvider");
+  }
+
   return ctx;
 }

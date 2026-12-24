@@ -38,7 +38,7 @@ export default function AppShell({
         </div>
       </div>
 
-      <QRModal open={qrOpen} onClose={() => setQrOpen(false)} />
+      {qrOpen && <QRModal open={qrOpen} onClose={() => setQrOpen(false)} />}
     </QRContext.Provider>
   );
 }

@@ -71,3 +71,40 @@ export const categoryColors: Record<string, string> = {
   Subscription: "#a855f7",
   Other: "#64748b",
 };
+
+export function formatRelativeDate(dateStr: string) {
+  const date = new Date(dateStr);
+
+  if (Number.isNaN(date.getTime())) return "—";
+
+  const seconds = (date.getTime() - Date.now()) / 1000;
+  const absSeconds = Math.abs(seconds);
+
+  const units: [number, Intl.RelativeTimeFormatUnit][] = [
+    [365 * 24 * 60 * 60, "year"],
+    [30 * 24 * 60 * 60, "month"],
+    [7 * 24 * 60 * 60, "week"],
+    [24 * 60 * 60, "day"],
+    [60 * 60, "hour"],
+    [60, "minute"],
+  ];
+
+  const formatter = new Intl.RelativeTimeFormat("en", {
+    numeric: "auto",
+  });
+
+  if (absSeconds < 60) {
+    return formatter.format(Math.round(seconds), "second");
+  }
+
+  for (const [duration, unit] of units) {
+    if (absSeconds >= duration) {
+      return formatter.format(
+        Math.round(seconds / duration),
+        unit
+      );
+    }
+  }
+
+  return formatter.format(Math.round(seconds), "second");
+}

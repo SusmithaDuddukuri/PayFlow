@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import AppShell from "@/components/AppShell";
 import TransactionList from "@/components/TransactionList";
@@ -17,10 +17,6 @@ function TransactionsContent() {
   const initialQ = searchParams.get("q") || "";
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const [query, setQuery] = useState(initialQ);
-
-  useEffect(() => {
-    setQuery(initialQ);
-  }, [initialQ]);
 
   const filtered = useMemo(() => {
     return transactions.filter((txn) => {
